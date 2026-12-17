@@ -38,6 +38,20 @@ To reduce long waits, slow neural speech may fall back to a device voice; its so
 
 The browser's speech-recognition service and microphone determine recognition accuracy. Hindi and Hinglish may still be misheard; recognition is not guaranteed. For a missed command, repeat it or use the visible **Type** button, then **Send**. Spoken replies and status messages are also displayed on screen; anyone looking at the screen can see them.
 
+### Knowledge and current information (local launcher)
+
+* For historical events, ask e.g. “When did the French Revolution start?” or “फ्रांसीसी क्रांति कब हुई?” JARVIS looks up an encyclopedia overview; it may not contain the exact answer, and Wikipedia requires internet access.
+* For current information, say “news” for BBC headlines, or explicitly ask “search the web for …”. General web search requires a `BRAVE_SEARCH_API_KEY`; check publication dates and the original sources. Search sends the requested topic to Brave. Weather has a separate built-in provider.
+* General AI answers require a configured OpenRouter key (or an optional local model). Model responses are not a live source and predictions of the future are uncertain. Do not put keys in source code or share them. In a private Windows PowerShell session, set keys before starting the launcher:
+
+```powershell
+$env:OPENROUTER_API_KEY = "your OpenRouter key"
+$env:BRAVE_SEARCH_API_KEY = "your Brave Search key" # optional
+python launch_hologram.py --browser-tab
+```
+
+For macOS/Linux, use `export OPENROUTER_API_KEY=...` and optionally `export BRAVE_SEARCH_API_KEY=...` in the terminal before starting `python3 launch_hologram.py --browser-tab`. Provider calls send the question and recent chat context to OpenRouter; review its terms and possible charges. Keys apply to the private local server, not the shared preview, which disables private AI. The optional local Gemma model requires separate installation and consent. These changes do not automatically update a deployed website.
+
 ### Keyboard controls
 
 | Key | Action |

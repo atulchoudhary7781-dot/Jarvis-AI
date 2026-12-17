@@ -567,6 +567,22 @@ def get_topic(q):
     ).strip(" ?!.।")[:180]
 
 
+def historical_topic(q):
+    """Extract only explicit public-event date questions, never personal stories."""
+    patterns = (
+        r"^when did (?:the )?(.{3,120}?) (?:happen|take place|occur|start|begin|end)$",
+        r"^when was (?:the )?(.{3,120}?)$",
+        r"^(.{3,120}?) (?:कब हुआ|कब हुई|कब हुआ था|कब हुई थी|kab hua|kab hui|kab hua tha)$",
+    )
+    if re.search(r"(?<!\w)(?:i|my|me|we|our|your|you|मेरा|मेरी|मेरे|मुझे|मैं|हम|तुम|आप|mera|meri|mere|tum)(?!\w)", q):
+        return ""
+    for pattern in patterns:
+        match = re.fullmatch(pattern, q, re.I)
+        if match:
+            return match.group(1).strip()
+    return ""
+
+
 def wiki_title_matches(topic, title):
     """Reject unrelated search hits instead of presenting them as answers.
 
@@ -713,7 +729,7 @@ def ask_provider(q, lang, history, key, model):
             "role": "system",
             "content": "You are Jarvis, an AI voice companion. Speak like a thoughtful friend: respond to the specific thing said, offer a concrete idea when useful, and do not pretend to be human. Answer in "
             + ("natural Hindi" if lang.startswith("hi") else "English")
-            + ". Answer in two to four short spoken sentences. No markdown. You have no tools: never claim to perform actions, browse, or have fresh facts. For live weather or time suggest the built-in city command. Be honest if you do not know.",
+            + ". Answer in two to four short spoken sentences. No markdown. You have no tools: never claim to perform actions, browse, or have fresh facts. For live weather or time suggest the built-in city command; for current events suggest explicit web search. Distinguish historical facts from uncertain forecasts: never present predictions as certain. Be honest if you do not know.",
         }
     ]
     for turn in (history or [])[-4:]:
@@ -928,6 +944,20 @@ def answer(
                 lang,
                 source="Built-in chat",
             )
+        # Event-date questions need a public source even when an AI provider is
+        # configured; the source is an overview, not a guaranteed direct answer.
+        historical = historical_topic(q)
+        if historical:
+            source = "Wikipedia"
+            return wiki(historical, lang)
+        # A language model alone cannot establish fresh facts. Do not send the
+        # query to a search provider without an explicit search request.
+        if re.search(r"(?<!\w)(?:latest|current|currently|right now|अभी|वर्तमान|ताज़ा|ताजा)(?!\w)", q) and re.search(r"(?<!\w)(?:who|what|which|कौन|क्या|कितना|kaun|kya)(?!\w)", q):
+            return reply(
+                "For current information, please explicitly ask me to search the web for the topic. Search results can still be outdated, so check their dates.",
+                "ताज़ा जानकारी के लिए विषय के साथ साफ़ कहें: वेब पर खोजो। खोज के नतीजों की तारीख भी जाँचें।",
+                lang, source="Live information",
+            )
         explicit = (
             bool(re.match(r"^(?:search|look\s*up|wikipedia|विकिपीडिया|खोजो)\b", q))
             or "विकिपीडिया" in q
@@ -965,8 +995,8 @@ def answer(
         if generated:
             return generated
         return reply(
-            "I’m here. My open-ended chat is taking a break, but we can still play a riddle, try a creative prompt, or make a shortcut together.",
-            "सुन रहा हूँ। अभी खुलकर बातचीत वाला हिस्सा उपलब्ध नहीं है। चलो पहेली खेलें, कोई नया आइडिया सोचें या शॉर्टकट बनाएँ?",
+            "Open-ended answers need a configured AI model or OpenRouter key. You can still ask for time, weather, headlines, or search Wikipedia.",
+            "खुले सवालों के जवाब के लिए ए आई मॉडल या ओपनराउटर की सेट करनी होगी। समय, मौसम, खबरें या विकिपीडिया अभी भी पूछ सकते हैं।",
             lang,
             source="Built-in chat",
         )
