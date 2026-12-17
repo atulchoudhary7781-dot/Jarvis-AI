@@ -26,5 +26,15 @@ class DockerContextTests(unittest.TestCase):
                 if parent_glob in lines:
                     self.assertGreater(lines.index('!' + path), lines.index(parent_glob), path)
 
+    def test_expensive_stages_do_not_depend_on_all_application_code(self):
+        dockerfile = (ROOT / 'Dockerfile.vercel').read_text()
+        assets = dockerfile.split(' AS assets', 1)[1].split('FROM python:', 1)[0]
+        self.assertNotIn('COPY --from=source /app/ ./', assets)
+        self.assertIn('/app/deploy/prepare_chat.py', assets)
+        self.assertIn('/app/hologram/voice.py', assets)
+        final = dockerfile.split('FROM python:3.13-slim-bookworm\n', 1)[1]
+        self.assertLess(final.index('pip install'), final.index('COPY --from=source /app/ ./'))
+        self.assertLess(final.index('COPY --from=assets /opt/amber-chat'), final.index('COPY --from=source /app/ ./'))
+
 if __name__ == '__main__':
     unittest.main()

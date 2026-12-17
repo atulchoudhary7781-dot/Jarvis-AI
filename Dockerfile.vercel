@@ -17,18 +17,25 @@ RUN python -m pip wheel --no-cache-dir --no-deps -r /tmp/chat.txt -w /wheels
 
 FROM python:3.13-slim-bookworm AS assets
 WORKDIR /app
-COPY --from=source /app/ ./
+# Seed only depends on these files. UI/skill edits must not invalidate the
+# expensive model download layer when the builder retains its cache.
+COPY --from=source /app/vercel_host.py ./vercel_host.py
+COPY --from=source /app/deploy/prepare_chat.py ./deploy/prepare_chat.py
+COPY --from=source /app/hologram/__init__.py /app/hologram/voice.py ./hologram/
 RUN python vercel_host.py --seed-assets
 
 FROM python:3.13-slim-bookworm
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2 PORT=8080 JARVIS_COMMUNITY_SYNC=1 JARVIS_CHAT_MODEL=/opt/amber-chat/gemma-3-1b-it-Q4_K_M.gguf
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates libgomp1 libstdc++6 && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
-COPY --from=source /app/ ./
+# Install dependencies before application code so ordinary source changes do
+# not force dependency installation or native model asset layers to be rebuilt.
+COPY --from=source /app/requirements-voice.txt ./requirements-voice.txt
 COPY --from=native /wheels/ /wheels/
 RUN python -m pip install --no-cache-dir --no-compile /wheels/*.whl -r requirements-voice.txt && rm -rf /wheels && python -c "from llama_cpp import Llama; from kokoro_onnx import Kokoro"
 COPY --from=assets /opt/amber-chat /opt/amber-chat
 COPY --from=assets /opt/amber-voice /opt/amber-voice
+COPY --from=source /app/ ./
 USER 10001:10001
 EXPOSE 8080
 CMD ["python", "vercel_host.py"]
