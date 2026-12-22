@@ -45,6 +45,22 @@
           "answer": "Jupiter"
         }
       ]
+    },
+    {
+      "phrase": "morning briefing",
+      "steps": [
+        {
+          "kind": "date",
+          "city": "Delhi"
+        },
+        {
+          "kind": "weather",
+          "city": "Delhi"
+        },
+        {
+          "kind": "headlines"
+        }
+      ]
     }
   ]
 }

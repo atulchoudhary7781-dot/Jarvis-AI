@@ -57,7 +57,7 @@ def validate(doc):
             or set(r) != {"phrase", "steps"}
             or not phrase_ok(r["phrase"])
             or not isinstance(r["steps"], list)
-            or not 1 <= len(r["steps"]) <= 2
+            or not 1 <= len(r["steps"]) <= 3
         ):
             raise ValueError("Invalid recipe")
         key = unicodedata.normalize("NFKC", " ".join(r["phrase"].casefold().split()))

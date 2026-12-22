@@ -29,7 +29,7 @@ During an active conversation the microphone may remain active or reopen while J
 | Public information | Ask for a city clock or date, weather, world headlines, or a Wikipedia search. Availability depends on the upstream services. |
 | Basic arithmetic | Ask “What is 17 multiplied by 23?” or “१७ गुणा २३ कितना है?” Simple +, −, × and ÷ expressions are calculated locally; unsupported expressions are not guessed. |
 | Timers and view controls | Say **“Set a timer for five minutes,”** **“Cancel timer,”** **“Zoom in,”** or **“Reset view.”** Timers last only while the tab remains open. |
-| Personal shortcuts | Teach a reviewed routine or quiz, confirm it, and run it later by name. Shortcuts are stored in the current browser profile. |
+| Personal shortcuts | Teach a reviewed routine of up to three time, date, weather or headline checks, or a single timer or quiz; confirm it and run it later by name. Say “morning briefing” for a Delhi date, weather and headlines. Shortcuts are stored in the current browser profile. |
 | Community skills | Say **“Community skills”** to discover reviewed examples such as **“City duet”** and **“Planet pop quiz.”** |
 
 For an unmatched spoken request, JARVIS asks you to try again rather than assuming you wanted open chat. To use open-ended Gemma chat, say **“Open chat”**, read its terms and explicitly agree for the tab. A typed open-chat request, where a typing interface is enabled, can also show the terms.

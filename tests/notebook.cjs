@@ -51,6 +51,13 @@ assert.deepEqual(JSON.parse(JSON.stringify(say("sunrise check").recipe.steps)), 
 heard("when I say sunrise check, time in London", /Replace/);
 heard("no", /leave/);
 assert.equal(say("sunrise check").recipe.steps.length, 2);
+heard("when I say morning check, date in Delhi and weather in Delhi and world headlines", /Save/);
+heard("yes", /saved in this browser/);
+init();
+assert.equal(say("morning check").recipe.steps.length, 3);
+assert.equal(say("morning briefing").recipe.steps.length, 3);
+heard("when I say too much, date in Delhi and time in Delhi and weather in Delhi and world headlines", /Try a city/);
+assert.equal(say("too much"), null);
 heard("when I say odd job, upload a file", /Try a city/);
 assert.equal(say("odd job"), null);
 heard("teach a quiz", /call this quiz/);

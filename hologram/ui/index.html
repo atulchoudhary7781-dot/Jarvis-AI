@@ -1434,7 +1434,7 @@ function makeCompanion({ storage, language, now = Date.now, random = Math.random
     nameOK(r.phrase) &&
     Array.isArray(r.steps) &&
     r.steps.length >= 1 &&
-    r.steps.length <= 2 &&
+    r.steps.length <= 3 &&
     r.steps.every(validStep) &&
     (!r.steps.some((s) => ["timer", "quiz"].includes(s.kind)) || r.steps.length === 1);
   const blank = () => ({ version: 1, name: "", skills: [], ideas: true });
@@ -1487,6 +1487,8 @@ function makeCompanion({ storage, language, now = Date.now, random = Math.random
     "प्लैनेट पॉप क्विज़": "planet pop quiz",
     "प्लैनेट पॉप क्विज": "planet pop quiz",
     "dilli ki subah": "दिल्ली की सुबह",
+    "मॉर्निंग ब्रीफिंग": "morning briefing",
+    "morning brief": "morning briefing",
   };
   const findAny = (s) =>
     find(book.skills, s) ||
@@ -1553,7 +1555,7 @@ function makeCompanion({ storage, language, now = Date.now, random = Math.random
   }
   function parseSteps(s) {
     const parts = s.split(/\s+(?:and then|then|and|aur phir|aur|और फिर|और|फिर)\s+/iu);
-    if (parts.length > 2) return null;
+    if (parts.length > 3) return null;
     const steps = parts.map(parseStep);
     return steps.every(validStep) && (!steps.some((x) => x.kind === "timer") || steps.length === 1)
       ? steps
@@ -1578,8 +1580,8 @@ function makeCompanion({ storage, language, now = Date.now, random = Math.random
   }
   const example = () =>
     W(
-      "Try a city time, date or weather check, world headlines, or a timer in minutes. For example: weather in Delhi and time in London.",
-      "शहर का समय, तारीख, मौसम, दुनिया की खबरें या मिनटों का टाइमर सिखा सकते हो। जैसे, दिल्ली का मौसम और लंदन का समय।"
+      "Try a city time, date or weather check, world headlines, or a timer in minutes. For example: weather in Delhi, time in London and world headlines. Up to three information steps.",
+      "शहर का समय, तारीख, मौसम, दुनिया की खबरें या मिनटों का टाइमर सिखा सकते हो। जैसे, दिल्ली का मौसम और लंदन का समय। एक शॉर्टकट में तीन जानकारी वाले चरण रख सकते हो।"
     );
   function confirmSkill(phrase, steps) {
     if (!nameOK(phrase))
