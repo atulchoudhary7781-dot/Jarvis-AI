@@ -2139,6 +2139,9 @@ const Pilot = (() => {
     ['gmail','Gmail','जीमेल','https://mail.google.com/','g mail|जीमेल|जी मेल|गूगल मेल'],
     ['spotify','Spotify','स्पॉटिफ़ाई','https://open.spotify.com/','स्पॉटिफाई|स्पॉटिफ़ाई|स्पॉटिफाइ|स्पोटिफाई'],
     ['calendar','Google Calendar','गूगल कैलेंडर','https://calendar.google.com/','google calendar|कैलेंडर|गूगल कैलेंडर'],
+    ['docs','Google Docs','गूगल डॉक्स','https://docs.google.com/document/','google docs|डॉक्स|गूगल डॉक्स'],
+    ['sheets','Google Sheets','गूगल शीट्स','https://docs.google.com/spreadsheets/','google sheets|शीट्स|गूगल शीट्स'],
+    ['meet','Google Meet','गूगल मीट','https://meet.google.com/','google meet|मीट|गूगल मीट'],
     ['drive','Google Drive','गूगल ड्राइव','https://drive.google.com/','google drive|गूगल ड्राइव'],
     ['wikipedia','Wikipedia','विकिपीडिया','https://hi.wikipedia.org/','विकिपीडिया|विकीपीडिया'],
     ['github','GitHub','गिटहब','https://github.com/','git hub|गिटहब|गिट हब'],
@@ -2164,9 +2167,11 @@ const Pilot = (() => {
     const q=prep(t); if (/^(?:when i say|jab (?:main|mai)|जब (?:मैं|मै)|how to|how do i)\s/u.test(q)) return null;
     const neg=/(?:^|\s)(?:don't|dont|do not|not|never|nahi|nahin|mat|मत|नहीं|नही)(?=\s|$)/u.test(q);
     if(neg && actionWord.test(q)) return {kind:'cancel'};
-    let m=q.match(/^(?:search|find) (youtube|maps|google maps|यूट्यूब|गूगल मैप्स) (?:for )?(.+)$/u)||q.match(/^(youtube|you tube|maps|google maps|यूट्यूब|गूगल मैप्स|मैप्स) (?:par|pe|पर|पे) (.+?) (?:search karo|सर्च करो|search कर दो|खोजो|ढूंढो|dhoondo|dhundo)$/u);
+    let m=q.match(/^(?:search|find) (youtube|maps|google maps|google|github|wikipedia|यूट्यूब|गूगल मैप्स|गूगल|गिटहब|विकिपीडिया) (?:for )?(.+)$/u)||q.match(/^(youtube|you tube|maps|google maps|google|github|wikipedia|यूट्यूब|गूगल मैप्स|मैप्स|गूगल|गिटहब|विकिपीडिया) (?:par|pe|पर|पे) (.+?) (?:search karo|सर्च करो|search कर दो|खोजो|ढूंढो|dhoondo|dhundo)$/u);
     if(m){ const dest=alias.get(m[1]), term=m[2].trim(); if(!dest || !/^[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N} '\-]{0,69}$/u.test(term))return {kind:'unknown'};
-      const u=new URL(dest.id==='youtube'?'https://www.youtube.com/results':'https://www.google.com/maps/search/');if(dest.id==='maps')u.searchParams.set('api','1');u.searchParams.set(dest.id==='youtube'?'search_query':'query',term);return {...dest,kind:'web',url:u.href,term}; }
+      const targets={youtube:['https://www.youtube.com/results','search_query'],maps:['https://www.google.com/maps/search/','query'],google:['https://www.google.com/search','q'],github:['https://github.com/search','q'],wikipedia:['https://en.wikipedia.org/w/index.php','search']};
+      if(!Object.hasOwn(targets,dest.id))return {kind:'unknown'};
+      const [base,param]=targets[dest.id],u=new URL(base);if(dest.id==='maps')u.searchParams.set('api','1');u.searchParams.set(param,term);return {...dest,kind:'web',url:u.href,term}; }
     m=q.match(post)||q.match(pre); if(!m)return null;
     const dest=alias.get(m[1].replace(/\s+(?:app|site|website|ऐप|ऐप्लिकेशन)$/u,''));return dest?{...dest,kind:dest.url?'web':'desktop'}:{kind:'unknown'};
   }
